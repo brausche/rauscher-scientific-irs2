@@ -1,9 +1,9 @@
-# rauscher-scientific-irs2 (rsirs2)
+# rauscher-scientific-irs2 (irs2)
 
 GPU implementation of Improved Reference Sampling and Subtraction (IRS²) for Teledyne
-HxRG detectors, as described in Rauscher et al. 2017, PASP, 129, 105003
+HxRG detectors, as described in Rauscher, Arendt, Fixsen, et al. 2017, PASP, 129, 105003
 (https://doi.org/10.1088/1538-3873/aa83fd). The algorithm is the same as in the JWST
-NIRSpec pipeline. Package source is in `src/rsirs2/`, tests in `tests/`.
+NIRSpec pipeline. Package source is in `src/irs2/`, tests in `tests/`.
 
 MIT licensed and public. Rauscher Scientific LLC keeps ownership.
 
@@ -27,9 +27,9 @@ arguments, not module constants.
 
 ## Adding methods
 
-- Group related functions in a module, e.g. `src/rsirs2/weights.py`. Each module
+- Group related functions in a module, e.g. `src/irs2/weights.py`. Each module
   imports what it needs directly (`from rstools import get_backend, mad`), never from
-  `rsirs2`'s own `__init__.py`, to avoid circular imports.
+  `irs2`'s own `__init__.py`, to avoid circular imports.
 - Make a function public by importing it in `__init__.py`
   (`from .weights import fit_weights`) and adding its name to `__all__`.
 - When porting existing code, keep the author's variable names and the paper's
@@ -75,14 +75,20 @@ arguments, not module constants.
 ## Code style
 
 - NumPy-style docstrings with Parameters / Returns, and Notes where useful.
-  Credit line for the Notes section: "Algorithm designed by Bernard J. Rauscher,
-  Principal Scientist, Rauscher Scientific LLC. Implementation and documentation
-  assisted by AI (Claude and Gemini)." The algorithms are the author's; AI assists
-  only with coding and documentation.
+- Credit line for the Notes section of functions that implement IRS² itself: "IRS²
+  algorithm: Rauscher, Arendt, Fixsen, et al. 2017, PASP, 129, 105003. GPU
+  implementation by Bernard J. Rauscher, Principal Scientist, Rauscher Scientific LLC,
+  assisted by AI (Claude and Gemini)." IRS² was a team effort (Moseley: stationary 1/f
+  noise and the Wiener filter; Fixsen: the equations; Arendt: the first IDL prototype;
+  Rauscher: led the effort for JWST NIRSpec), so never credit the IRS² algorithm to
+  one person. The README records the history.
+- For helper functions that are Bernard's own new work rather than IRS² itself, use:
+  "Algorithm designed by Bernard J. Rauscher, Principal Scientist, Rauscher Scientific
+  LLC. Implementation and documentation assisted by AI (Claude and Gemini)."
 - Where a function implements an equation from the paper, cite it in the docstring
   (e.g. "Eq. 5 of Rauscher et al. 2017").
 - New public functions are imported in `__init__.py` and listed in `__all__`.
-- The version lives only in `src/rsirs2/__init__.py` (`__version__`).
+- The version lives only in `src/irs2/__init__.py` (`__version__`).
 - Prefer adding a parameter with a deprecated alias over renaming a public argument
   outright.
 

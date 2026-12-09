@@ -1,10 +1,11 @@
 """
-rsirs2: High-performance Improved Reference Sampling and Subtraction (IRS²) for
+irs2: High-performance Improved Reference Sampling and Subtraction (IRS²) for
 Teledyne HxRG near-infrared detectors.
 Developed by Bernard J. Rauscher, Rauscher Scientific LLC.
 
-Implements the IRS² algorithm described in Rauscher et al. 2017, PASP, 129, 105003
-(https://doi.org/10.1088/1538-3873/aa83fd).
+Implements the IRS² algorithm described in Rauscher, Arendt, Fixsen, et al. 2017,
+PASP, 129, 105003 (https://doi.org/10.1088/1538-3873/aa83fd). See the README for the
+history of IRS² and its contributors.
 
 GPU/CPU handling comes from rauscher-scientific-tools (rstools): every function
 runs on the device that holds its input array, CuPy on the GPU and NumPy on the

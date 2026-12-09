@@ -38,7 +38,7 @@ test = ["pytest>=7"]
 "Source" = "https://github.com/brausche/rauscher-scientific-irs2"
 
 [tool.setuptools.dynamic]
-version = {attr = "rsirs2.__version__"}
+version = {attr = "irs2.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

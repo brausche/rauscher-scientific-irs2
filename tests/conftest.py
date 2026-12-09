@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-import rsirs2
+import irs2
 
 BACKENDS = [pytest.param("numpy", id="cpu")]
-if rsirs2.HAS_GPU:
+if irs2.HAS_GPU:
     BACKENDS.append(pytest.param("cupy", id="gpu", marks=pytest.mark.gpu))
 
 
@@ -23,4 +23,4 @@ def rng():
     return np.random.default_rng(12345)
 
 
-requires_gpu = pytest.mark.skipif(not rsirs2.HAS_GPU, reason="no CUDA GPU available")
+requires_gpu = pytest.mark.skipif(not irs2.HAS_GPU, reason="no CUDA GPU available")
