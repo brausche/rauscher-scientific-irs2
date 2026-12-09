@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rauscher-scientific-irs2"
+dynamic = ["version"] # Don't change. Edit __init__.py.
+description = "High-performance Improved Reference Sampling and Subtraction (IRS²) core functions for HxRG detectors"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Bernard J. Rauscher", email = "bernard@rauscherscientific.com" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+    "numpy>=1.22.0",
+    "scipy>=1.8",
+    "rauscher-scientific-tools>=1.1.0",
+]
+
+# GPU support is optional and comes from rauscher-scientific-tools.
+# Install the extra that matches your CUDA version:
+#   pip install -e ".[gpu-cuda12]"
+#   pip install -e ".[gpu-cuda13]"
+# Without it, everything runs on the CPU.
+[project.optional-dependencies]
+gpu-cuda12 = ["rauscher-scientific-tools[gpu-cuda12]>=1.1.0"]
+gpu-cuda13 = ["rauscher-scientific-tools[gpu-cuda13]>=1.1.0"]
+test = ["pytest>=7"]
+
+[project.urls]
+"Homepage" = "https://rauscherscientific.com"
+"Source" = "https://github.com/brausche/rauscher-scientific-irs2"
+
+[tool.setuptools.dynamic]
+version = {attr = "irs2.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: tests that need a CUDA GPU (skipped automatically when none is available)",
+]
