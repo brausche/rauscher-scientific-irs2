@@ -20,7 +20,7 @@ classifiers = [
 dependencies = [
     "numpy>=1.22.0",
     "scipy>=1.8",
-    "rauscher-scientific-tools>=1.2.0",
+    "rauscher-scientific-tools>=1.3.0",
 ]
 
 # GPU support is optional and comes from rauscher-scientific-tools.
@@ -29,8 +29,8 @@ dependencies = [
 #   pip install -e ".[gpu-cuda13]"
 # Without it, everything runs on the CPU.
 [project.optional-dependencies]
-gpu-cuda12 = ["rauscher-scientific-tools[gpu-cuda12]>=1.2.0"]
-gpu-cuda13 = ["rauscher-scientific-tools[gpu-cuda13]>=1.2.0"]
+gpu-cuda12 = ["rauscher-scientific-tools[gpu-cuda12]>=1.3.0"]
+gpu-cuda13 = ["rauscher-scientific-tools[gpu-cuda13]>=1.3.0"]
 test = ["pytest>=7"]
 
 [project.urls]

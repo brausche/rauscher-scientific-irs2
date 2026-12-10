@@ -35,6 +35,8 @@ def test_train_construct_and_co_add(setup, xp):
     assert irs2.get_backend(train.s_mask) is xp    # masks moved to the data's device
     assert irs2.get_backend(train.r_tmask) is xp
     assert train.Λ.backend is xp
+    assert not xp.isnan(train.Δ_s).any()           # every gap filled
+    assert not xp.isnan(train.Δ_r).any()
     train.co_add(cube)                              # repeated calls work
 
 

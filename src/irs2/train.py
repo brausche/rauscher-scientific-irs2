@@ -4,7 +4,7 @@ from .time_grid import to_time_grid
 
 class Train:
 
-    def __init__(self, n_sutr, n_out, s_mask, r_mask, s_tmask, r_tmask):
+    def __init__(self, n_sutr, n_out, s_mask, r_mask, s_tmask, r_tmask, fill_window=20.0):
 
         self.nz = n_sutr                 # Number of frames sampling up-the-ramp
         self.n_out = n_out               # Number of HxRG outputs.
@@ -16,6 +16,11 @@ class Train:
         self.s_tmask = s_tmask # Boolean masks giving the locations of science and
         self.r_tmask = r_tmask #     reference pixels on the uniform time grid of a
                                #     frame, including all clocking overheads.
+
+        # Gaussian fill for the NaNs in the time series. fill_window is the sigma of
+        # the Gaussian, in pixel times; it should reach across the longest routine
+        # gaps (the science pixels between reference bursts, plus overheads).
+        self.gauss_fill = rs.GaussFill(window=fill_window)
 
         # Instantiate A Legendre object for up-the-ramp
         # line fitting. By default, this is created on the GPU if present.
@@ -91,6 +96,11 @@ class Train:
         # flagged outliers. These gaps are filled later by Fourier interpolation.
         Δ_s = to_time_grid(Δ_s, self.s_tmask)  # (nz, n_out, grid length)
         Δ_r = to_time_grid(Δ_r, self.r_tmask)
+
+        # Fill all the NaNs with a Gaussian-weighted average of the nearby valid
+        # samples, as a starting point for iterative Fourier interpolation.
+        Δ_s = self.gauss_fill.fill(Δ_s)
+        Δ_r = self.gauss_fill.fill(Δ_r)
 
         self.Δ_s = Δ_s
         self.Δ_r = Δ_r
