@@ -6,10 +6,11 @@ class Train:
 
         self.nz = n_sutr                 # Number of frames sampling up-the-ramp
         self.n_out = n_out               # Number of HxRG outputs.
-        self.s_mask = xp.asarray(s_mask) # A boolean mask indicating the locations of science pixels
-                                         #     in time-ordered pixel data
-        self.r_mask = xp.asarray(r_mask) # A boolean mask giving the locations of interleaved
-                                         #     reference pixels in time-ordered pixel data.
+        self.s_mask = s_mask # A boolean mask indicating the locations of science pixels
+                             #     in time-ordered pixel data. Moved to the data's
+                             #     device on the first call to co_add.
+        self.r_mask = r_mask # A boolean mask giving the locations of interleaved
+                             #     reference pixels in time-ordered pixel data.
 
         # Instantiate A Legendre object for up-the-ramp
         # line fitting. By default, this is created on the GPU if present.
@@ -46,15 +47,24 @@ class Train:
         if self.Λ.backend is not xp:
             self.Λ.match(data_cube)
 
+        # Likewise for the science and reference masks
+        if rs.get_backend(self.s_mask) is not xp:
+            self.s_mask = xp.asarray(self.s_mask, dtype=bool)
+            self.r_mask = xp.asarray(self.r_mask, dtype=bool)
+
         # Compute deviations from line fits sampling up-the-ramp. This functionality is
         # built into Λ. It contains a linear modeling matrix that operates directly
         # on the data. 
-        self.Δ = data_cube - xp.einsum('ij,jkl->ikl', self.Λ.M, data_cube)
+        Δ = data_cube - xp.einsum('ij,jkl->ikl', self.Λ.M, data_cube)
 
         # Convert from data cube to timeseries.
-        self.Δ = rs.to_timeseries(self.Δ, n_out=self.n_out) # Format is (nz, n_out, n_pixels)
+        Δ = rs.to_timeseries(Δ, n_out=self.n_out) # Format is (nz, n_out, n_pixels)
+        if Δ.shape[-1] != self.s_mask.size:
+            raise ValueError(f"Time series length {Δ.shape[-1]} does not match "
+                             f"mask length {self.s_mask.size}.")
 
-        # Separate science pixels and referenc pixels.
-        # How do I best do that?
-        Δ_s = xp.where(self.s_mask, Δ, 0)
-        Δ_r = xp.where(self.r_mask, Δ, 0)
+        # Separate science pixels and reference pixels into ordered sequences, with
+        # no gaps. The 1-D masks select along the last (time) axis for every frame
+        # and output: Δ_s is (nz, n_out, n_science), Δ_r is (nz, n_out, n_reference).
+        Δ_s = Δ[..., self.s_mask]
+        Δ_r = Δ[..., self.r_mask]
