@@ -37,8 +37,10 @@ class Train:
         # Work in float32 (raw frames are often integers)
         data_cube = xp.asarray(data_cube, dtype=xp.float32)
 
-        # Put the Legendre matrices on the same device as the data
-        self.Λ.match(data_cube)
+        # Put the Legendre matrices on the same device as the data. This only
+        # moves them on the first call, or if the data change device.
+        if self.Λ.backend is not xp:
+            self.Λ.match(data_cube)
 
         # Compute deviations from line fits sampling up-the-ramp. This functionality is
         # built into Λ. It contains a linear modeling matrix that operates directly
