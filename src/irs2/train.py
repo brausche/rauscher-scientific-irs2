@@ -4,12 +4,12 @@ class Train:
 
     def __init__(self, n_sutr, n_out, s_mask, r_mask):
 
-        self.nz = n_sutr     # Number of frames sampling up-the-ramp
-        self.n_out = n_out   # Number of HxRG outputs.
-        self.s_mask = s_mask # A boolean mask indicating the locations of science pixels
-                             #     in time-ordered pixel data
-        self.r_mask = r_mask # A boolean mask giving the locations of interleaved
-                             #     reference pixels in time-ordered pixel data.
+        self.nz = n_sutr                 # Number of frames sampling up-the-ramp
+        self.n_out = n_out               # Number of HxRG outputs.
+        self.s_mask = xp.asarray(s_mask) # A boolean mask indicating the locations of science pixels
+                                         #     in time-ordered pixel data
+        self.r_mask = xp.asarray(r_mask) # A boolean mask giving the locations of interleaved
+                                         #     reference pixels in time-ordered pixel data.
 
         # Instantiate A Legendre object for up-the-ramp
         # line fitting. By default, this is created on the GPU if present.
@@ -52,7 +52,9 @@ class Train:
         self.Δ = data_cube - xp.einsum('ij,jkl->ikl', self.Λ.M, data_cube)
 
         # Convert from data cube to timeseries.
-        self.Δ = rs.to_timeseries(self.Δ, n_out=self.n_out)
+        self.Δ = rs.to_timeseries(self.Δ, n_out=self.n_out) # Format is (nz, n_out, n_pixels)
 
-        # Now I need to separate science pixels from reference pixels.
+        # Separate science pixels and referenc pixels.
         # How do I best do that?
+        Δ_s = xp.where(self.s_mask, Δ, 0)
+        Δ_r = xp.where(self.r_mask, Δ, 0)
