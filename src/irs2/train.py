@@ -68,3 +68,8 @@ class Train:
         # and output: Δ_s is (nz, n_out, n_science), Δ_r is (nz, n_out, n_reference).
         Δ_s = Δ[..., self.s_mask]
         Δ_r = Δ[..., self.r_mask]
+
+        # Both Δ_s and Δ_r have strong 1/f noise in the last axis. We want to find
+        # outliers in data that have had the 1/f filtered out. Then, mark these outliers by
+        # setting them equal to NaN in the input arrays. We also want to flag one pixel before
+        # and after each outlier and one pixel one row above and one row below each outlier.
