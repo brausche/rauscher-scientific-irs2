@@ -52,6 +52,9 @@ class Train:
             self.s_mask = xp.asarray(self.s_mask, dtype=bool)
             self.r_mask = xp.asarray(self.r_mask, dtype=bool)
 
+        # Number of rows, needed later to find each sample's row neighbors
+        ny = data_cube.shape[1]
+
         # Compute deviations from line fits sampling up-the-ramp. This functionality is
         # built into Λ. It contains a linear modeling matrix that operates directly
         # on the data. 
@@ -73,3 +76,5 @@ class Train:
         # outliers in data that have had the 1/f filtered out. Then, mark these outliers by
         # setting them equal to NaN in the input arrays. We also want to flag one pixel before
         # and after each outlier and one pixel one row above and one row below each outlier.
+        Δ_s[rs.flag_outliers(Δ_s, row_len=Δ_s.shape[-1] // ny)] = xp.nan
+        Δ_r[rs.flag_outliers(Δ_r, row_len=Δ_r.shape[-1] // ny)] = xp.nan
