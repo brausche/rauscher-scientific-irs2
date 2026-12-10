@@ -32,15 +32,21 @@ class Train:
     def co_add(self, data_cube):
 
         # Are we using GPU or CPU
-        xp = irs2.get_backend(data_cube)
+        xp = rs.get_backend(data_cube)
+
+        # Work in float32 (raw frames are often integers)
+        data_cube = xp.asarray(data_cube, dtype=xp.float32)
+
+        # Put the Legendre matrices on the same device as the data
+        self.Λ.match(data_cube)
 
         # Compute deviations from line fits sampling up-the-ramp. This functionality is
         # built into Λ. It contains a linear modeling matrix that operates directly
         # on the data. 
-        self.Δ = data_cube - cp.einsum('ij,jkl->ikl', self.Λ.M, data_cube)
+        self.Δ = data_cube - xp.einsum('ij,jkl->ikl', self.Λ.M, data_cube)
 
         # Convert from data cube to timeseries.
-        self.Δ = irs2.to_timeseries(self.Δ)
+        self.Δ = rs.to_timeseries(self.Δ, n_out=self.n_out)
 
         # Now I need to separate science pixels from reference pixels.
         # How do I best do that?
