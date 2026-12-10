@@ -24,8 +24,7 @@ If you use this software, please cite that paper.
 
 IRS² was invented for JWST NIRSpec. Its development was a team effort:
 
-- **Harvey Moseley** first realized that the 1/f noise was probably stationary, and that a
-  Wiener filter should be used.
+- **Harvey Moseley** first realized that the horizontal banding was probably stationary noise, and that a Wiener filter should be used.
 - **Dale Fixsen** first derived the IRS² equations.
 - **Rick Arendt** wrote the first prototype, in IDL.
 - **Bernard J. Rauscher** led the overall effort for JWST NIRSpec.

@@ -12,7 +12,8 @@ runs on the device that holds its input array, CuPy on the GPU and NumPy on the
 CPU. The backend helpers are re-exported here for convenience.
 """
 
-from rstools import FORCE_CPU, HAS_GPU, get_backend, get_ndimage, is_gpu_array, to_cpu, to_gpu
+from rstools import (FORCE_CPU, HAS_GPU, get_backend, get_ndimage, is_gpu_array,
+    to_cpu, to_gpu, to_timeseries, from_timeseries)
 
 __version__ = "0.1.0"
 
@@ -27,4 +28,6 @@ __all__ = [
     "is_gpu_array",
     "to_cpu",
     "to_gpu",
+    "to_timeseries",
+    "from_timeseries",
 ]
