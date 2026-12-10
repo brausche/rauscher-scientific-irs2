@@ -91,3 +91,6 @@ class Train:
         # flagged outliers. These gaps are filled later by Fourier interpolation.
         Δ_s = to_time_grid(Δ_s, self.s_tmask)  # (nz, n_out, grid length)
         Δ_r = to_time_grid(Δ_r, self.r_tmask)
+
+        self.Δ_s = Δ_s
+        self.Δ_r = Δ_r
