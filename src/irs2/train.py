@@ -2,10 +2,14 @@ import rstools as rs
 
 class Train:
 
-    def __init__(self, n_sutr, n_out):
+    def __init__(self, n_sutr, n_out, s_mask, r_mask):
 
-        self.nz = n_sutr   # Number of frames sampling up-the-ramp
-        self.n_out = n_out # Number of HxRG outputs.
+        self.nz = n_sutr     # Number of frames sampling up-the-ramp
+        self.n_out = n_out   # Number of HxRG outputs.
+        self.s_mask = s_mask # A boolean mask indicating the locations of science pixels
+                             #     in time-ordered pixel data
+        self.r_mask = r_mask # A boolean mask giving the locations of interleaved
+                             #     reference pixels in time-ordered pixel data.
 
         # Instantiate A Legendre object for up-the-ramp
         # line fitting. By default, this is created on the GPU if present.
