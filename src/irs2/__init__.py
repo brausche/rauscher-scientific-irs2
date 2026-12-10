@@ -21,7 +21,7 @@ __version__ = "0.1.0"
 
 __all__ = [
     # Core Algorithms
-    "Train"
+    "Train",
     # (add public functions here as they are written)
     # Device / Backend Utilities (from rstools)
     "FORCE_CPU",
