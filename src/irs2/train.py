@@ -1,8 +1,10 @@
 import rstools as rs
 
+from .time_grid import to_time_grid
+
 class Train:
 
-    def __init__(self, n_sutr, n_out, s_mask, r_mask):
+    def __init__(self, n_sutr, n_out, s_mask, r_mask, s_tmask, r_tmask):
 
         self.nz = n_sutr                 # Number of frames sampling up-the-ramp
         self.n_out = n_out               # Number of HxRG outputs.
@@ -11,6 +13,9 @@ class Train:
                              #     device on the first call to co_add.
         self.r_mask = r_mask # A boolean mask giving the locations of interleaved
                              #     reference pixels in time-ordered pixel data.
+        self.s_tmask = s_tmask # Boolean masks giving the locations of science and
+        self.r_tmask = r_tmask #     reference pixels on the uniform time grid of a
+                               #     frame, including all clocking overheads.
 
         # Instantiate A Legendre object for up-the-ramp
         # line fitting. By default, this is created on the GPU if present.
@@ -51,6 +56,8 @@ class Train:
         if rs.get_backend(self.s_mask) is not xp:
             self.s_mask = xp.asarray(self.s_mask, dtype=bool)
             self.r_mask = xp.asarray(self.r_mask, dtype=bool)
+            self.s_tmask = xp.asarray(self.s_tmask, dtype=bool)
+            self.r_tmask = xp.asarray(self.r_tmask, dtype=bool)
 
         # Number of rows, needed later to find each sample's row neighbors
         ny = data_cube.shape[1]
@@ -78,3 +85,9 @@ class Train:
         # and after each outlier and one pixel one row above and one row below each outlier.
         Δ_s[rs.flag_outliers(Δ_s, row_len=Δ_s.shape[-1] // ny)] = xp.nan
         Δ_r[rs.flag_outliers(Δ_r, row_len=Δ_r.shape[-1] // ny)] = xp.nan
+
+        # Turn Δ_s and Δ_r into real time series on the uniform time grid, with NaN
+        # in every gap: the other kind of pixel, the clocking overheads, and the
+        # flagged outliers. These gaps are filled later by Fourier interpolation.
+        Δ_s = to_time_grid(Δ_s, self.s_tmask)  # (nz, n_out, grid length)
+        Δ_r = to_time_grid(Δ_r, self.r_tmask)
