@@ -1,0 +1,46 @@
+import rstools as rs
+
+class Train:
+
+    def __init__(self, n_sutr, n_out):
+
+        self.nz = n_sutr   # Number of frames sampling up-the-ramp
+        self.n_out = n_out # Number of HxRG outputs.
+
+        # Instantiate A Legendre object for up-the-ramp
+        # line fitting. By default, this is created on the GPU if present.
+        self.Λ = rs.Legendre(self.nz+1, 1) # Unweighted first degree line fitting
+                                           # Note: There are nz+1 frames clocked
+                                           # including the RESET frame, even though
+                                           # it is not digitized and saved.
+
+        # Declare IRS² sums (see pages 7–8 of the IRS² paper).
+        self.N = [] # Real valued, Fourier domaine
+        self.R = [] # Real valued, Fourier domaine
+        self.P = [] # Real valued, Fourier domaine
+        self.X = [] # Complex valued, Fourier domaine
+        self.Y = [] # Complex valued, Fourier domaine
+        self.Z = [] # Complex valued, Fourier domaine
+
+        # Declare IRS² frequency dependent weights
+        self.α = [] # Complex valued, Fourier domaine
+        self.β = [] # Complex valued, Fourier domaine
+
+        # Declare the IRS² apodizing filter
+        self.f = [] # Real valued, Fourier domaine
+
+    def co_add(self, data_cube):
+
+        # Are we using GPU or CPU
+        xp = irs2.get_backend(data_cube)
+
+        # Compute deviations from line fits sampling up-the-ramp. This functionality is
+        # built into Λ. It contains a linear modeling matrix that operates directly
+        # on the data. 
+        self.Δ = data_cube - cp.einsum('ij,jkl->ikl', self.Λ.M, data_cube)
+
+        # Convert from data cube to timeseries.
+        self.Δ = irs2.to_timeseries(self.Δ)
+
+        # Now I need to separate science pixels from reference pixels.
+        # How do I best do that?
