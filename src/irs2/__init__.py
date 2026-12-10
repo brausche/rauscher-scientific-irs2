@@ -15,6 +15,7 @@ CPU. The backend helpers are re-exported here for convenience.
 from rstools import (FORCE_CPU, HAS_GPU, get_backend, get_ndimage, is_gpu_array,
     to_cpu, to_gpu, to_timeseries, from_timeseries)
 
+from .time_grid import to_time_grid
 from .train import Train
 
 __version__ = "0.1.0"
@@ -22,6 +23,7 @@ __version__ = "0.1.0"
 __all__ = [
     # Core Algorithms
     "Train",
+    "to_time_grid",
     # (add public functions here as they are written)
     # Device / Backend Utilities (from rstools)
     "FORCE_CPU",
