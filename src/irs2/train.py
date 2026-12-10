@@ -63,7 +63,8 @@ class Train:
             raise ValueError(f"Time series length {Δ.shape[-1]} does not match "
                              f"mask length {self.s_mask.size}.")
 
-        # Separate science pixels and reference pixels. The 1-D masks broadcast
-        # along the last (time) axis for every frame and output.
-        Δ_s = xp.where(self.s_mask, Δ, 0)
-        Δ_r = xp.where(self.r_mask, Δ, 0)
+        # Separate science pixels and reference pixels into ordered sequences, with
+        # no gaps. The 1-D masks select along the last (time) axis for every frame
+        # and output: Δ_s is (nz, n_out, n_science), Δ_r is (nz, n_out, n_reference).
+        Δ_s = Δ[..., self.s_mask]
+        Δ_r = Δ[..., self.r_mask]
